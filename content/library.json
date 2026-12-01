@@ -1,0 +1,15 @@
+{
+  "books": [
+    "madhyamakavatara"
+  ],
+  "images": {
+    "widths": [
+      480,
+      900,
+      1440,
+      2200
+    ],
+    "quality": 94,
+    "format": "webp"
+  }
+}

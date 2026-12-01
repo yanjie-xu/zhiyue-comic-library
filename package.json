@@ -1,0 +1,11 @@
+{
+  "name": "zhiyue-comic-library",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.61.0"
+  }
+}

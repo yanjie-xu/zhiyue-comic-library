@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>嵌入测试 / Embed test</title>
+  <link rel="icon" href="./assets/moon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/site.css">
+  <script type="module" src="./js/embed-test.js"></script>
+  <style>
+    main { padding-block: 20px; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    input { width: 90px; font: inherit; }
+    iframe { box-sizing: content-box; display: block; max-width: calc(100% - 2px); border: 1px solid #a99887; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <h1>嵌入测试 / Embed test</h1>
+    <form>
+      <label>宽度 / Width <input name="width" type="number" value="768" min="240" max="1920" required></label>
+      <label>高度 / Height <input name="height" type="number" value="620" min="240" max="1600" required></label>
+      <button class="button">应用 / Apply</button>
+    </form>
+    <iframe title="漫画阅读器 / Comic reader" width="768" height="620" src="./?book=madhyamakavatara&amp;embed=true"></iframe>
+  </main>
+</body>
+</html>

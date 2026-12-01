@@ -1,0 +1,8 @@
+/dist/
+/reports/
+/test-results/
+/入中论/
+**/__pycache__/
+.venv/
+node_modules/
+/content/books/madhyamakavatara/episodes/00[1-5]/original.png
