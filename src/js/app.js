@@ -47,13 +47,16 @@ function home() {
   const books = library.books;
   const recent = books.flatMap(book => book.episodes.map(episode => ({ book, episode })))
     .sort((a, b) => b.episode.published_at.localeCompare(a.episode.published_at) || Number(b.episode.id) - Number(a.episode.id));
+  const heroArtwork = library.cover ?
+    el("div", { class: "hero-art" }, artwork(library.cover, "", { fetchpriority: "high" })) :
+    books[0] ? chapterLink(books[0], null, false, artwork(books[0].cover, books[0].title_zh + " / " + books[0].title_en),
+      { class: "hero-art" }) : undefined;
   const hero = el("section", { class: "hero" }, el("div", { class: "shell hero-inner" },
     el("div", {}, el("h1", {}, "指月漫画馆", en("Zhiyue Comic Library")),
       el("p", {}, "以漫画阅读佛教经典、颂词问答与故事。", sub("Read Buddhist classics, verse notes and stories through bilingual comics.")),
       recent[0] ? chapterLink(recent[0].book, recent[0].episode, false, "读最新一期 / Read latest", { class: "button primary" }) :
         link("#shelf", "浏览书架 / Browse the shelf", { class: "button primary" })),
-    books[0] ? chapterLink(books[0], null, false, artwork(books[0].cover, books[0].title_zh + " / " + books[0].title_en),
-      { class: "hero-art" }) : el("div", { class: "hero-art", "aria-hidden": "true" }, artwork("./assets/moon.svg", "", { width: "96", height: "96" }))));
+    heroArtwork));
   const cards = books.map(book => chapterLink(book, null, false, [
     artwork(book.cover, "", { loading: "lazy", width: "110", height: "110" }),
     el("div", {}, el("h3", {}, book.title_zh), sub(book.title_en),

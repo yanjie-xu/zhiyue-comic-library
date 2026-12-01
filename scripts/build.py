@@ -9,11 +9,13 @@ from PIL import Image, ImageOps
 from validate import ROOT, load_content
 
 
-def opened(path):
+def opened(path, preserve_alpha=False):
     with Image.open(path) as image:
         oriented = ImageOps.exif_transpose(image)
         if "A" in oriented.getbands() or "transparency" in oriented.info:
             rgba = oriented.convert("RGBA")
+            if preserve_alpha:
+                return rgba
             background = Image.new("RGB", rgba.size, "white")
             background.paste(rgba, mask=rgba.getchannel("A"))
             return background
@@ -35,7 +37,7 @@ def public_fields(data):
 
 
 def build(content, output, reports, today, preview):
-    books, widths, quality, format_name = load_content(content, today, preview)
+    books, widths, quality, format_name, library_cover = load_content(content, today, preview)
     if output.is_symlink():
         raise ValueError(f"Output directory is symlinked: {output}")
     output = output.resolve()
@@ -51,6 +53,12 @@ def build(content, output, reports, today, preview):
     with tempfile.TemporaryDirectory(prefix=".build-", dir=output.parent) as temp:
         stage = Path(temp) / "site"
         shutil.copytree(ROOT / "src", stage)
+        index = {"books": library, "preview": preview}
+        if library_cover:
+            cover = stage / "media" / f"library-cover.{extension}"
+            cover.parent.mkdir()
+            save(opened(library_cover, preserve_alpha=True), cover, 1200, quality, format_name)
+            index["cover"] = cover.relative_to(stage).as_posix()
         for book in books:
             public = public_fields(book)
             public["episodes"] = []
@@ -84,11 +92,11 @@ def build(content, output, reports, today, preview):
                 public["cover"] = public["episodes"][-1]["thumb"]
                 if "_cover" in book:
                     cover = directory / f"cover.{extension}"
-                    artwork = opened(book["_cover"])
+                    artwork = opened(book["_cover"], preserve_alpha=True)
                     save(artwork, cover, min(680, artwork.width), quality, format_name)
                     public["cover"] = cover.relative_to(stage).as_posix()
                 library.append(public)
-        (stage / "library.json").write_text(json.dumps({"books": library, "preview": preview}, ensure_ascii=False), encoding="utf-8")
+        (stage / "library.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
         (stage / ".nojekyll").touch()
         if output.exists():
             if not (output / ".nojekyll").is_file() or not (output / "library.json").is_file():

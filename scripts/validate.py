@@ -53,6 +53,7 @@ def image_path(folder, name, optional=False):
 
 def load_content(root, today, preview=False):
     settings = read_json(root / "library.json")
+    library_cover = image_path(root, settings["cover"])[0] if "cover" in settings else None
     books = settings.get("books")
     require(isinstance(books, list) and all(isinstance(item, str) and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", item) for item in books)
             and len(books) == len(set(books)), root, "invalid or duplicate book IDs")
@@ -98,7 +99,7 @@ def load_content(root, today, preview=False):
             })
         entry["episodes"].sort(key=lambda item: int(item["id"]), reverse=True)
         collection.append(entry)
-    return collection, sorted(set(widths)), quality, format_name
+    return collection, sorted(set(widths)), quality, format_name, library_cover
 
 
 if __name__ == "__main__":
