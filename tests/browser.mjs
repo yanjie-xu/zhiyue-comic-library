@@ -98,7 +98,7 @@ try {
   await issue(desktop, latest);
   assert.equal(await desktop.locator("#directory option").count(), data.books[0].episodes.length);
   await shot(desktop, "desktop");
-  await desktop.locator(".controls [data-step=previous]").click();
+  await desktop.locator(".end-controls [data-step=previous]").click();
   assert.equal(await desktop.locator(".turn").evaluate(node => getComputedStyle(node).animationName), "turn");
   await desktop.locator(".turn").evaluate(node => Promise.all(node.getAnimations().map(anim => anim.finished)));
   await issue(desktop, previous);
@@ -163,6 +163,11 @@ try {
   await shot(desktop, "embed");
   assert.equal(await frame.getByRole("link", { name: /Open reader/ }).count(), 0);
   assert.equal(await frame.getByRole("button", { name: /Share/ }).count(), 0);
+  assert.equal(await frame.locator(".reader").evaluate(reader => {
+    const comic = reader.querySelector(".spread");
+    const tools = reader.querySelectorAll("[data-step], [data-action=zoom]");
+    return [...tools].every(tool => comic.compareDocumentPosition(tool) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }), true);
   assert.equal(await frame.locator("#directory").isVisible(), true);
   await frame.locator("#directory").selectOption({ index: data.books[0].episodes.length - 1 });
   await issue(actualFrame, "001");
@@ -174,7 +179,7 @@ try {
   await desktop.goto(route("001", true));
   assert.equal(await desktop.locator(".reader-head h2").innerText().then(text => text.startsWith("001")), true);
   await desktop.emulateMedia({ reducedMotion: "reduce" });
-  await desktop.locator(".controls [data-step=next]").click();
+  await desktop.locator(".end-controls [data-step=next]").click();
   assert.equal(await desktop.locator(".turn").evaluate(node => getComputedStyle(node).animationName), "none");
   assert.deepEqual(errors, []);
   console.log("Passed browser checks at 1440×900, 1280×720, 768×1024, 430×932, 390×844, 375×667 and 320×640, plus four iframe dimensions.");

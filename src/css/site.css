@@ -66,15 +66,13 @@ img { max-width: 100%; }
 .book-description { max-width: 76ch; }
 .book-description p + p { margin-top: 12px; }
 .book-description .sub { margin-top: 3px; }
-.book-links, .controls, .end-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.book-links, .end-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .book-links { margin-top: 9px; }
 .reader { container: reader / inline-size; padding-bottom: 24px; overflow-x: clip; }
 .reader-head { padding: 13px 0 12px; border-top: 1px solid var(--line); }
 .reader-head h2 { font-size: clamp(1.25rem, 3vw, 1.9rem); }
 .reader-head .sub { font-size: .68em; margin-top: 3px; }
-.reader-head + .controls { margin-bottom: 10px; }
-.controls, .end-controls { font-size: .89rem; }
-.end-controls { padding-block: 12px; }
+.end-controls { padding-block: 12px; font-size: .89rem; }
 .spread { max-width: 920px; margin-inline: auto; background: #fff; }
 .spread img { display: block; width: 100%; height: auto; }
 .reader[data-zoom=true] .spread { max-width: none; }
@@ -109,7 +107,7 @@ img { max-width: 100%; }
   .book-head h1, .book-head h1 + p { grid-column: 2; }
   .book-head .book-description, .book-head .book-links { grid-column: 1 / -1; }
   .reader { width: calc(100% - 12px); }
-  .reader-head, .controls, .end-controls, .directory, .transcript, .reader .notice { margin-inline: 5px; }
+  .reader-head, .end-controls, .directory, .transcript, .reader .notice { margin-inline: 5px; }
   .recent-list a { grid-template-columns: auto minmax(0, 1fr); }
   .recent-list time { grid-column: 2; }
 }

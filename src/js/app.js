@@ -131,13 +131,12 @@ function comic(book, episode, index, embed, animate) {
   if (episode.draft) readerHead.append(el("p", { class: "notice" }, "本地草稿预览 / Local draft preview"));
   if (episode.description_zh || episode.description_en) readerHead.append(el("p", {}, episode.description_zh, episode.description_en ? sub(episode.description_en) : undefined));
   const fullImage = preferences.zoom ? link(episode.comic.zoom, "打开原尺寸 / Open full-size image", { class: "button", target: "_blank", rel: "noopener" }) : undefined;
-  const controls = el("nav", { class: "controls", "aria-label": "阅读工具 / Reading controls" },
-    ...issueControls(book, index, embed),
-    button(preferences.zoom ? "退出高清 / Exit HD" : "高清放大 / HD zoom", "zoom", { "aria-pressed": preferences.zoom }),
-    fullImage);
   const spread = el("div", { class: animate ? "spread turn" : "spread" },
     el("figure", {}, imageFor(episode)));
-  const lower = el("nav", { class: "end-controls", "aria-label": "期数导航 / Issue navigation" }, ...issueControls(book, index, embed),
+  const lower = el("nav", { class: "end-controls", "aria-label": "阅读工具 / Reading controls" },
+    ...issueControls(book, index, embed),
+    button(preferences.zoom ? "退出高清 / Exit HD" : "高清放大 / HD zoom", "zoom", { "aria-pressed": preferences.zoom }),
+    fullImage,
     link("#directory", "回到目录 / Contents", { class: "button" }));
   const select = el("select", { id: "directory", "aria-label": "漫画目录，按期数跳转 / Issue directory, jump to issue" }, book.episodes.map(item =>
     el("option", { value: url(book, item, embed), selected: item === episode ? "" : undefined }, `${item.id} · ${item.title_zh} / ${item.title_en}`)));
@@ -146,7 +145,7 @@ function comic(book, episode, index, embed, animate) {
     chapterLink(book, item, embed, [el("span", { class: "issue-num" }, item.id), el("div", {}, item.title_zh, sub(item.title_en))],
       { "aria-current": item === episode ? "page" : undefined }))));
   const directory = el("details", {}, el("summary", {}, "目录 / Contents"), listing);
-  reader.append(readerHead, controls, el("div", { class: "directory" }, select, directory), spread, lower);
+  reader.append(readerHead, el("div", { class: "directory" }, select, directory), spread, lower);
   if (episode.transcript_zh || episode.transcript_en || episode.verse_zh || episode.verse_en) {
     reader.append(el("details", { class: "transcript" }, el("summary", {}, "颂词与文字稿 / Verse and transcript"),
       ["verse_zh", "verse_en", "transcript_zh", "transcript_en"].map(key =>
@@ -207,10 +206,9 @@ main.addEventListener("click", event => {
   const target = event.target.closest('button[data-action="zoom"]');
   if (!target) return;
   preferences.zoom = !preferences.zoom;
-  const scrollY = window.scrollY;
-  render();
-  main.querySelector(`[data-action="${target.dataset.action}"]`)?.focus({ preventScroll: true });
-  window.scrollTo(0, scrollY);
+  render({ focus: preferences.zoom });
+  if (preferences.zoom) main.querySelector("#issue-title")?.scrollIntoView({ block: "start" });
+  else main.querySelector('[data-action="zoom"]')?.focus();
 });
 
 document.addEventListener("keydown", event => {
