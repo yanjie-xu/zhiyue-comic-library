@@ -51,7 +51,7 @@ img { max-width: 100%; }
 .book-card img, .cover { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
 .book-card h3 { font-size: 1.45rem; }
 .book-card .sub { font-size: .9rem; }
-.recent-list { list-style: none; padding: 0; margin: 0; }
+.recent-list, .directory-list { list-style: none; padding: 0; margin: 0; }
 .recent-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 9px 4px; border-bottom: 1px solid var(--line); }
 .issue-num { color: var(--accent); font-family: var(--serif); font-size: 1.15rem; }
 .recent-list small { color: var(--muted); }
@@ -83,9 +83,13 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .turn { animation: none; } }
 .transcript { border-top: 1px solid var(--line); margin-bottom: 20px; padding: 12px 0; }
 .directory { margin-block: 0 14px; }
-.transcript summary { font-weight: 650; }
+.transcript summary, .directory summary { font-weight: 650; }
+.directory details { margin-top: 8px; }
+.directory summary { width: fit-content; }
 .transcript p { white-space: pre-wrap; margin: 8px 0; overflow-wrap: anywhere; }
 .directory select { display: block; width: min(100%, 460px); min-height: 42px; padding: 8px; border: 1px solid #7999af; border-radius: 4px; background: var(--surface); color: var(--ink); }
+.directory-list a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 13px; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.directory-list a[aria-current=page] { font-weight: bold; color: var(--accent); }
 .embed { background: var(--paper); }
 .embed .site-header, .embed .site-footer, .embed .book-head { display: none; }
 .embed .reader { width: calc(100% - 20px); }

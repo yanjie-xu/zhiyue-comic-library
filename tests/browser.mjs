@@ -166,6 +166,11 @@ try {
   assert.equal(await frame.locator("#directory").isVisible(), true);
   await frame.locator("#directory").selectOption({ index: data.books[0].episodes.length - 1 });
   await issue(actualFrame, "001");
+  await frame.locator(".directory summary").click();
+  assert.equal(await frame.locator(".directory-list li").count(), data.books[0].episodes.length);
+  assert.equal(await frame.locator(".directory-list a[aria-current=page]").count(), 1);
+  await frame.locator(".directory-list a").first().click();
+  await issue(actualFrame, latest);
   await desktop.goto(route("001", true));
   assert.equal(await desktop.locator(".reader-head h2").innerText().then(text => text.startsWith("001")), true);
   await desktop.emulateMedia({ reducedMotion: "reduce" });

@@ -142,7 +142,11 @@ function comic(book, episode, index, embed, animate) {
   const select = el("select", { id: "directory", "aria-label": "漫画目录，按期数跳转 / Issue directory, jump to issue" }, book.episodes.map(item =>
     el("option", { value: url(book, item, embed), selected: item === episode ? "" : undefined }, `${item.id} · ${item.title_zh} / ${item.title_en}`)));
   select.addEventListener("change", () => navigate(select.value));
-  reader.append(readerHead, controls, el("div", { class: "directory" }, select), spread, lower);
+  const listing = el("ul", { class: "directory-list" }, book.episodes.map(item => el("li", {},
+    chapterLink(book, item, embed, [el("span", { class: "issue-num" }, item.id), el("div", {}, item.title_zh, sub(item.title_en))],
+      { "aria-current": item === episode ? "page" : undefined }))));
+  const directory = el("details", {}, el("summary", {}, "目录 / Contents"), listing);
+  reader.append(readerHead, controls, el("div", { class: "directory" }, select, directory), spread, lower);
   if (episode.transcript_zh || episode.transcript_en || episode.verse_zh || episode.verse_en) {
     reader.append(el("details", { class: "transcript" }, el("summary", {}, "颂词与文字稿 / Verse and transcript"),
       ["verse_zh", "verse_en", "transcript_zh", "transcript_en"].map(key =>
