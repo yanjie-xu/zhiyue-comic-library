@@ -85,8 +85,7 @@ function issueControls(book, index, embed) {
     el("span", { class: "button", "aria-disabled": "true" }, label);
   return [
     step(book.episodes[index + 1], "上一期 / Previous", "previous"),
-    step(book.episodes[index - 1], "下一期 / Next", "next"),
-    link("#directory", "目录 / Contents", { class: "button", "data-directory": "" })
+    step(book.episodes[index - 1], "下一期 / Next", "next")
   ];
 }
 
@@ -131,33 +130,29 @@ function comic(book, episode, index, embed, animate) {
   const readerHead = el("header", { class: "reader-head" }, heading);
   if (episode.draft) readerHead.append(el("p", { class: "notice" }, "本地草稿预览 / Local draft preview"));
   if (episode.description_zh || episode.description_en) readerHead.append(el("p", {}, episode.description_zh, episode.description_en ? sub(episode.description_en) : undefined));
-  const shareUrl = new URL(url(book, episode), location.href).href;
-  const share = button("分享 / Share", "share");
   const fullImage = preferences.zoom ? link(episode.comic.zoom, "打开原尺寸 / Open full-size image", { class: "button", target: "_blank", rel: "noopener" }) : undefined;
-  share.dataset.url = shareUrl;
   const controls = el("nav", { class: "controls", "aria-label": "阅读工具 / Reading controls" },
-    ...issueControls(book, index, embed), chapterLink(book, null, embed, "最新一期 / Latest", { class: "button" }),
+    ...issueControls(book, index, embed),
     button(preferences.zoom ? "退出高清 / Exit HD" : "高清放大 / HD zoom", "zoom", { "aria-pressed": preferences.zoom }),
-    fullImage, share, link(shareUrl, "独立阅读 / Open reader", { class: "button primary", target: "_blank", rel: "noopener" }));
-  const status = el("p", { class: "status", role: "status" });
+    fullImage);
   const spread = el("div", { class: animate ? "spread turn" : "spread" },
     el("figure", {}, imageFor(episode)));
-  const lower = el("nav", { class: "end-controls", "aria-label": "期数导航 / Issue navigation" }, ...issueControls(book, index, embed));
+  const lower = el("nav", { class: "end-controls", "aria-label": "期数导航 / Issue navigation" }, ...issueControls(book, index, embed),
+    link("#directory", "回到目录 / Contents", { class: "button", "data-directory": "" }));
   const listing = el("ul", { class: "directory-list" }, book.episodes.map(item => el("li", {},
     chapterLink(book, item, embed, [el("span", { class: "issue-num" }, item.id), el("div", {}, item.title_zh, sub(item.title_en))],
       { "aria-current": item === episode ? "page" : undefined }))));
   const select = el("select", { "aria-label": "按期数跳转 / Jump to issue" }, book.episodes.map(item =>
     el("option", { value: url(book, item, embed), selected: item === episode ? "" : undefined }, `${item.id} · ${item.title_zh} / ${item.title_en}`)));
   select.addEventListener("change", () => navigate(select.value));
-  const directory = el("details", { class: "directory", id: "directory", open: "" }, el("summary", {}, "往期目录 / Issue directory"), select, listing);
-  reader.append(readerHead, controls, status, spread, lower);
+  const directory = el("details", { class: "directory", id: "directory" }, el("summary", {}, "目录 / Contents"), select, listing);
+  reader.append(readerHead, controls, directory, spread, lower);
   if (episode.transcript_zh || episode.transcript_en || episode.verse_zh || episode.verse_en) {
     reader.append(el("details", { class: "transcript" }, el("summary", {}, "颂词与文字稿 / Verse and transcript"),
       ["verse_zh", "verse_en", "transcript_zh", "transcript_en"].map(key =>
         episode[key] ? el("p", { lang: key.endsWith("_en") ? "en" : "zh-Hans" }, episode[key]) : undefined)));
   }
   if (episode.credits) reader.append(el("p", {}, episode.credits));
-  reader.append(directory);
   main.append(reader);
   updateSizes(spread);
   sizeObserver.observe(spread);
@@ -202,7 +197,7 @@ function navigate(href) {
   else window.scrollTo(0, 0);
 }
 
-main.addEventListener("click", async event => {
+main.addEventListener("click", event => {
   const directoryLink = event.target.closest("[data-directory]");
   if (directoryLink) document.querySelector("#directory").open = true;
   const anchor = event.target.closest("a[data-route]");
@@ -211,21 +206,9 @@ main.addEventListener("click", async event => {
     navigate(anchor.href);
     return;
   }
-  const target = event.target.closest("button[data-action]");
+  const target = event.target.closest('button[data-action="zoom"]');
   if (!target) return;
-  if (target.dataset.action === "share") {
-    const status = main.querySelector(".status");
-    try {
-      await navigator.clipboard.writeText(target.dataset.url);
-      status.textContent = "已复制链接 / Link copied";
-    } catch {
-      const field = el("input", { value: target.dataset.url, readonly: "", "aria-label": "本期链接 / Issue link" });
-      status.replaceChildren(field);
-      field.select();
-    }
-    return;
-  }
-  if (target.dataset.action === "zoom") preferences.zoom = !preferences.zoom;
+  preferences.zoom = !preferences.zoom;
   const scrollY = window.scrollY;
   render();
   main.querySelector(`[data-action="${target.dataset.action}"]`)?.focus({ preventScroll: true });

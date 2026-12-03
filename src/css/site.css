@@ -75,8 +75,6 @@ img { max-width: 100%; }
 .reader-head + .controls { margin-bottom: 10px; }
 .controls, .end-controls { font-size: .89rem; }
 .end-controls { padding-block: 12px; }
-.status { min-width: 0; overflow-wrap: anywhere; }
-.status:empty { display: none; }
 .spread { max-width: 920px; margin-inline: auto; background: #fff; }
 .spread img { display: block; width: 100%; height: auto; }
 .reader[data-zoom=true] .spread { max-width: none; }
@@ -84,6 +82,7 @@ img { max-width: 100%; }
 @keyframes turn { from { transform: perspective(1600px) rotateY(-8deg) translateX(4px); opacity: .53; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .turn { animation: none; } }
 .transcript, .directory { border-top: 1px solid var(--line); margin-bottom: 20px; padding: 12px 0; }
+.directory { margin-bottom: 6px; }
 .transcript summary, .directory summary { font-weight: 650; }
 .transcript p { white-space: pre-wrap; margin: 8px 0; overflow-wrap: anywhere; }
 .directory select { margin: 10px 0; width: min(100%, 340px); padding: 8px; border: 1px solid #7999af; border-radius: 4px; background: var(--surface); color: var(--ink); }

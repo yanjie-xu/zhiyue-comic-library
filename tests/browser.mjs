@@ -110,7 +110,9 @@ try {
   await desktop.keyboard.press("ArrowRight");
   await desktop.waitForFunction(() => document.querySelector(".spread").getAnimations().every(animation => animation.playState === "finished"));
   await issue(desktop, latest);
-  await desktop.locator(".controls [data-directory]").click();
+  assert.equal(await desktop.locator("#directory").evaluate(node =>
+    Boolean(node.compareDocumentPosition(document.querySelector(".spread")) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+  await desktop.locator("#directory summary").click();
   await desktop.locator("#directory select").selectOption({ index: data.books[0].episodes.length - 1 });
   await desktop.waitForFunction(() => document.querySelector(".spread").getAnimations().every(animation => animation.playState === "finished"));
   await issue(desktop, "001");
@@ -159,10 +161,11 @@ try {
   }
   await frame.locator(".spread img").evaluate(img => img.decode());
   await shot(desktop, "embed");
-  const standalone = frame.getByRole("link", { name: /Open reader/ });
-  const [popup] = await Promise.all([desktop.waitForEvent("popup"), standalone.click()]);
-  await issue(popup, latest);
-  assert.equal(new URL(popup.url()).searchParams.has("embed"), false);
+  assert.equal(await frame.getByRole("link", { name: /Open reader/ }).count(), 0);
+  assert.equal(await frame.getByRole("button", { name: /Share/ }).count(), 0);
+  await frame.locator("#directory summary").click();
+  await frame.locator("#directory select").selectOption({ index: data.books[0].episodes.length - 1 });
+  await issue(actualFrame, "001");
   await desktop.goto(route("001", true));
   assert.equal(await desktop.locator(".reader-head h2").innerText().then(text => text.startsWith("001")), true);
   await desktop.emulateMedia({ reducedMotion: "reduce" });
