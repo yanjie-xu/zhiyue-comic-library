@@ -88,7 +88,7 @@ try {
     assert.match(await desktop.locator(".recent-list li").first().innerText(), /^003/);
     await desktop.locator(".book-card").click();
     await issue(desktop, "003");
-    assert.equal(await desktop.locator(".directory-list li").count(), 3);
+    assert.equal(await desktop.locator("#directory option").count(), 3);
   }
   await desktop.goto(site);
   await desktop.locator(".book-card").waitFor();
@@ -96,7 +96,7 @@ try {
   await shot(desktop, "home");
   await desktop.locator(".book-card").click();
   await issue(desktop, latest);
-  assert.equal(await desktop.locator(".directory-list li").count(), data.books[0].episodes.length);
+  assert.equal(await desktop.locator("#directory option").count(), data.books[0].episodes.length);
   await shot(desktop, "desktop");
   await desktop.locator(".controls [data-step=previous]").click();
   assert.equal(await desktop.locator(".turn").evaluate(node => getComputedStyle(node).animationName), "turn");
@@ -112,8 +112,8 @@ try {
   await issue(desktop, latest);
   assert.equal(await desktop.locator("#directory").evaluate(node =>
     Boolean(node.compareDocumentPosition(document.querySelector(".spread")) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
-  await desktop.locator("#directory summary").click();
-  await desktop.locator("#directory select").selectOption({ index: data.books[0].episodes.length - 1 });
+  assert.equal(await desktop.locator("#directory").isVisible(), true);
+  await desktop.locator("#directory").selectOption({ index: data.books[0].episodes.length - 1 });
   await desktop.waitForFunction(() => document.querySelector(".spread").getAnimations().every(animation => animation.playState === "finished"));
   await issue(desktop, "001");
   await desktop.locator("[data-action=zoom]").click();
@@ -163,8 +163,8 @@ try {
   await shot(desktop, "embed");
   assert.equal(await frame.getByRole("link", { name: /Open reader/ }).count(), 0);
   assert.equal(await frame.getByRole("button", { name: /Share/ }).count(), 0);
-  await frame.locator("#directory summary").click();
-  await frame.locator("#directory select").selectOption({ index: data.books[0].episodes.length - 1 });
+  assert.equal(await frame.locator("#directory").isVisible(), true);
+  await frame.locator("#directory").selectOption({ index: data.books[0].episodes.length - 1 });
   await issue(actualFrame, "001");
   await desktop.goto(route("001", true));
   assert.equal(await desktop.locator(".reader-head h2").innerText().then(text => text.startsWith("001")), true);

@@ -138,15 +138,11 @@ function comic(book, episode, index, embed, animate) {
   const spread = el("div", { class: animate ? "spread turn" : "spread" },
     el("figure", {}, imageFor(episode)));
   const lower = el("nav", { class: "end-controls", "aria-label": "期数导航 / Issue navigation" }, ...issueControls(book, index, embed),
-    link("#directory", "回到目录 / Contents", { class: "button", "data-directory": "" }));
-  const listing = el("ul", { class: "directory-list" }, book.episodes.map(item => el("li", {},
-    chapterLink(book, item, embed, [el("span", { class: "issue-num" }, item.id), el("div", {}, item.title_zh, sub(item.title_en))],
-      { "aria-current": item === episode ? "page" : undefined }))));
-  const select = el("select", { "aria-label": "按期数跳转 / Jump to issue" }, book.episodes.map(item =>
+    link("#directory", "回到目录 / Contents", { class: "button" }));
+  const select = el("select", { id: "directory", "aria-label": "漫画目录，按期数跳转 / Issue directory, jump to issue" }, book.episodes.map(item =>
     el("option", { value: url(book, item, embed), selected: item === episode ? "" : undefined }, `${item.id} · ${item.title_zh} / ${item.title_en}`)));
   select.addEventListener("change", () => navigate(select.value));
-  const directory = el("details", { class: "directory", id: "directory" }, el("summary", {}, "目录 / Contents"), select, listing);
-  reader.append(readerHead, controls, directory, spread, lower);
+  reader.append(readerHead, controls, el("div", { class: "directory" }, select), spread, lower);
   if (episode.transcript_zh || episode.transcript_en || episode.verse_zh || episode.verse_en) {
     reader.append(el("details", { class: "transcript" }, el("summary", {}, "颂词与文字稿 / Verse and transcript"),
       ["verse_zh", "verse_en", "transcript_zh", "transcript_en"].map(key =>
@@ -198,8 +194,6 @@ function navigate(href) {
 }
 
 main.addEventListener("click", event => {
-  const directoryLink = event.target.closest("[data-directory]");
-  if (directoryLink) document.querySelector("#directory").open = true;
   const anchor = event.target.closest("a[data-route]");
   if (anchor && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
     event.preventDefault();
