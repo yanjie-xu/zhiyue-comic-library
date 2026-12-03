@@ -68,7 +68,7 @@ img { max-width: 100%; }
 .book-description .sub { margin-top: 3px; }
 .book-links, .controls, .end-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .book-links { margin-top: 9px; }
-.reader { container: reader / inline-size; padding-bottom: 24px; }
+.reader { container: reader / inline-size; padding-bottom: 24px; overflow-x: clip; }
 .reader-head { padding: 13px 0 12px; border-top: 1px solid var(--line); }
 .reader-head h2 { font-size: clamp(1.25rem, 3vw, 1.9rem); }
 .reader-head .sub { font-size: .68em; margin-top: 3px; }
