@@ -3,6 +3,7 @@ import json
 import shutil
 import tempfile
 from datetime import date
+from hashlib import sha256
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -70,6 +71,7 @@ def build(content, output, reports, today, preview):
                     report.append(f"{label}: excluded; {reason}.")
                     continue
                 image = opened(episode["_source"])
+                revision = sha256(episode["_source"].read_bytes()).hexdigest()[:12]
                 target = directory / episode["id"]
                 target.mkdir(parents=True)
                 entry = public_fields(episode)
@@ -84,7 +86,7 @@ def build(content, output, reports, today, preview):
                 save(image, thumb, min(440, image.width), quality, format_name)
                 entry.update(draft=episode["_draft"], comic=dict(
                     width=image.width, height=image.height, variants=variants,
-                    zoom=zoom.relative_to(stage).as_posix()), thumb=thumb.relative_to(stage).as_posix())
+                    zoom=zoom.relative_to(stage).as_posix(), revision=revision), thumb=thumb.relative_to(stage).as_posix())
                 public["episodes"].append(entry)
                 report.append(f"{label}: {'preview' if episode['_draft'] else 'published'}; full image {image.width} × {image.height}px.")
             if public["episodes"]:

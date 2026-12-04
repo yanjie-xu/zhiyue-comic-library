@@ -96,6 +96,8 @@ try {
   await shot(desktop, "home");
   await desktop.locator(".book-card").click();
   await issue(desktop, latest);
+  const expectedRevision = data.books[0].episodes[0].comic.revision;
+  assert.equal(await desktop.locator(".spread img").evaluate(img => new URL(img.currentSrc).searchParams.get("v")), expectedRevision);
   assert.equal(await desktop.locator("#directory option").count(), data.books[0].episodes.length);
   await shot(desktop, "desktop");
   await desktop.locator(".end-controls [data-step=previous]").click();

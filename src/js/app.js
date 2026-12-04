@@ -89,12 +89,16 @@ function issueControls(book, index, embed) {
   ];
 }
 
+function comicAsset(comic, src) {
+  return comic.revision ? `${src}?v=${comic.revision}` : src;
+}
+
 function imageFor(episode) {
   const image = episode.comic;
   const fallback = image.variants.find(([, width]) => width >= 900) ?? image.variants.at(-1);
-  return artwork(preferences.zoom ? image.zoom : fallback[0], episode.alt_zh + " / " + episode.alt_en, {
+  return artwork(comicAsset(image, preferences.zoom ? image.zoom : fallback[0]), episode.alt_zh + " / " + episode.alt_en, {
     width: image.width, height: image.height, fetchpriority: "high",
-    srcset: preferences.zoom ? undefined : image.variants.map(([src, width]) => `${src} ${width}w`).join(", "),
+    srcset: preferences.zoom ? undefined : image.variants.map(([src, width]) => `${comicAsset(image, src)} ${width}w`).join(", "),
     sizes: preferences.zoom ? undefined : "(max-width: 690px) calc(100vw - 12px), (max-width: 984px) calc(100vw - 64px), 920px",
     "data-episode": episode.id
   });
@@ -130,7 +134,7 @@ function comic(book, episode, index, embed, animate) {
   const readerHead = el("header", { class: "reader-head" }, heading);
   if (episode.draft) readerHead.append(el("p", { class: "notice" }, "本地草稿预览 / Local draft preview"));
   if (episode.description_zh || episode.description_en) readerHead.append(el("p", {}, episode.description_zh, episode.description_en ? sub(episode.description_en) : undefined));
-  const fullImage = preferences.zoom ? link(episode.comic.zoom, "打开原尺寸 / Open full-size image", { class: "button", target: "_blank", rel: "noopener" }) : undefined;
+  const fullImage = preferences.zoom ? link(comicAsset(episode.comic, episode.comic.zoom), "打开原尺寸 / Open full-size image", { class: "button", target: "_blank", rel: "noopener" }) : undefined;
   const spread = el("div", { class: animate ? "spread turn" : "spread" },
     el("figure", {}, imageFor(episode)));
   const lower = el("nav", { class: "end-controls", "aria-label": "阅读工具 / Reading controls" },
@@ -161,7 +165,7 @@ function comic(book, episode, index, embed, animate) {
       if (adjacent) {
         const preload = new Image();
         preload.fetchPriority = "low";
-        preload.src = adjacent.comic.variants[0][0];
+        preload.src = comicAsset(adjacent.comic, adjacent.comic.variants[0][0]);
       }
     }, 1400);
   }
@@ -223,7 +227,7 @@ document.addEventListener("keydown", event => {
 
 window.addEventListener("popstate", () => render());
 try {
-  const response = await fetch("./library.json");
+  const response = await fetch("./library.json", { cache: "no-cache" });
   if (!response.ok) throw new Error("Could not load library");
   library = await response.json();
   render();
