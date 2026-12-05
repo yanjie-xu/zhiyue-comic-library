@@ -2,7 +2,6 @@ const main = document.querySelector("#main");
 const libraryName = "指月漫画馆 · Zhiyue Comic Library";
 let library;
 const preferences = { zoom: false };
-let preloadTimer;
 
 function el(tag, props = {}, ...items) {
   const node = document.createElement(tag);
@@ -95,41 +94,16 @@ function comicAsset(comic, src) {
 
 function imageFor(episode) {
   const image = episode.comic;
-  const fallback = image.variants.find(([, width]) => width >= 900) ?? image.variants.at(-1);
-  return artwork(comicAsset(image, preferences.zoom ? image.zoom : fallback[0]), episode.alt_zh + " / " + episode.alt_en, {
+  return artwork(comicAsset(image, image.zoom), episode.alt_zh + " / " + episode.alt_en, {
     width: image.width, height: image.height, fetchpriority: "high",
-    srcset: preferences.zoom ? undefined : image.variants.map(([src, width]) => `${comicAsset(image, src)} ${width}w`).join(", "),
-    sizes: preferences.zoom ? undefined : "(max-width: 690px) calc(100vw - 12px), (max-width: 984px) calc(100vw - 64px), 920px",
     "data-episode": episode.id
   });
 }
 
-function updateSizes(spread) {
-  const pictures = spread.querySelectorAll("img[srcset]");
-  for (const picture of pictures) {
-    const width = Math.ceil(picture.getBoundingClientRect().width);
-    if (width > 0) picture.sizes = width + "px";
-  }
-}
-
-const sizeObserver = new ResizeObserver(entries => entries.forEach(({ target }) => updateSizes(target)));
-
 function comic(book, episode, index, embed, animate) {
   document.title = `${episode.title_zh} · ${episode.id} · ${libraryName}`;
-  if (!embed) {
-    const chinese = book.description_zh.split(/\n\s*\n/);
-    const english = book.description_en.split(/\n\s*\n/);
-    const description = Array.from({ length: Math.max(chinese.length, english.length) }, (_, i) =>
-      el("p", {}, chinese[i], english[i] ? sub(english[i]) : undefined));
-    main.append(el("section", { class: "shell book-head" }, artwork(book.cover, "", { class: "cover", width: "120", height: "120" }),
-      el("div", {}, el("h1", {}, book.title_zh, sub(book.title_en)),
-        el("p", {}, book.series_zh, " / ", en(book.series_en), " · ", `最新第 ${book.latest} 期 / Latest ${book.latest}`),
-        el("div", { class: "book-description" }, description),
-        el("div", { class: "book-links" },
-          chapterLink(book, book.episodes.at(-1), false, "从第一期开始 / Start here", { class: "button" }),
-          link("./", "返回漫画馆 / Library", { class: "button" })))));
-  }
-  const heading = el("h2", { id: "issue-title", tabindex: "-1" }, `${episode.id}  ${episode.title_zh}`, sub(episode.title_en));
+  document.documentElement.classList.add("reading");
+  const heading = el("h1", { id: "issue-title", tabindex: "-1" }, `${episode.id} ${episode.title_zh}`, sub(episode.title_en));
   const reader = el("section", { class: "shell reader", "aria-labelledby": "issue-title", "data-zoom": preferences.zoom });
   const readerHead = el("header", { class: "reader-head" }, heading);
   if (episode.draft) readerHead.append(el("p", { class: "notice" }, "本地草稿预览 / Local draft preview"));
@@ -143,13 +117,17 @@ function comic(book, episode, index, embed, animate) {
     fullImage,
     link("#directory", "回到目录 / Contents", { class: "button" }));
   const select = el("select", { id: "directory", "aria-label": "漫画目录，按期数跳转 / Issue directory, jump to issue" }, book.episodes.map(item =>
-    el("option", { value: url(book, item, embed), selected: item === episode ? "" : undefined }, `${item.id} · ${item.title_zh} / ${item.title_en}`)));
+    el("option", { value: url(book, item, embed), selected: item === episode ? "" : undefined }, `${item.id} · ${item.title_zh}`)));
   select.addEventListener("change", () => navigate(select.value));
   const listing = el("ul", { class: "directory-list" }, book.episodes.map(item => el("li", {},
     chapterLink(book, item, embed, [el("span", { class: "issue-num" }, item.id), el("div", {}, item.title_zh, sub(item.title_en))],
       { "aria-current": item === episode ? "page" : undefined }))));
   const directory = el("details", {}, el("summary", {}, "目录 / Contents"), listing);
-  reader.append(readerHead, el("div", { class: "directory" }, select, directory), spread, lower);
+  const fullScreen = embed ? link(url(book, episode), [
+    el("span", { "aria-hidden": "true" }, "⛶"), "全屏阅读", en(" / Full screen")
+  ], { class: "full-screen", target: "_blank", rel: "noopener", "aria-label": "全屏阅读 / Full screen", "data-full-screen": "" }) : undefined;
+  const directoryActions = el("div", { class: "directory-actions" }, directory, fullScreen);
+  reader.append(readerHead, el("div", { class: "directory" }, select, directoryActions), spread, lower);
   if (episode.transcript_zh || episode.transcript_en || episode.verse_zh || episode.verse_en) {
     reader.append(el("details", { class: "transcript" }, el("summary", {}, "颂词与文字稿 / Verse and transcript"),
       ["verse_zh", "verse_en", "transcript_zh", "transcript_en"].map(key =>
@@ -157,25 +135,25 @@ function comic(book, episode, index, embed, animate) {
   }
   if (episode.credits) reader.append(el("p", {}, episode.credits));
   main.append(reader);
-  updateSizes(spread);
-  sizeObserver.observe(spread);
-  if (!navigator.connection?.saveData) {
-    preloadTimer = setTimeout(() => {
-      const adjacent = book.episodes[index - 1] ?? book.episodes[index + 1];
-      if (adjacent) {
-        const preload = new Image();
-        preload.fetchPriority = "low";
-        preload.src = comicAsset(adjacent.comic, adjacent.comic.variants[0][0]);
-      }
-    }, 1400);
+  if (!embed) {
+    const chinese = book.description_zh.split(/\n\s*\n/);
+    const english = book.description_en.split(/\n\s*\n/);
+    const description = Array.from({ length: Math.max(chinese.length, english.length) }, (_, i) =>
+      el("p", {}, chinese[i], english[i] ? sub(english[i]) : undefined));
+    main.append(el("section", { class: "shell book-head" }, artwork(book.cover, "", { class: "cover", width: "120", height: "120" }),
+      el("div", {}, el("h2", {}, book.title_zh, sub(book.title_en)),
+        el("p", {}, book.series_zh, " / ", en(book.series_en), " · ", `最新第 ${book.latest} 期 / Latest ${book.latest}`),
+        el("div", { class: "book-description" }, description),
+        el("div", { class: "book-links" },
+          chapterLink(book, book.episodes.at(-1), false, "从第一期开始 / Start here", { class: "button" }),
+          link("./", "返回漫画馆 / Library", { class: "button" })))));
   }
 }
 
 function render({ animate = false, focus = false } = {}) {
-  clearTimeout(preloadTimer);
-  sizeObserver.disconnect();
   const { bookId, episodeId, embed } = route();
   document.documentElement.classList.toggle("embed", embed);
+  document.documentElement.classList.remove("reading");
   document.title = libraryName;
   main.replaceChildren();
   const book = library.books.find(item => item.id === bookId);

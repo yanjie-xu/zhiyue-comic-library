@@ -61,7 +61,7 @@ test-results/                            浏览器测试输出和截图
 - 在已有 Google Sites 教学页插入阅读器时，选择 **Insert → Embed → By URL**，粘贴嵌入地址。区块可以与教学页上的其它内容并排或上下放置，编辑者可以调整区块高度。
 - 若想给读者更多阅读空间，可在 **Pages → Add → Full page embed** 新建整页嵌入。区块和整页都使用 iframe，实际高度由 Google Sites 控制。
 - 使用无 `episode` 参数的嵌入地址，之后发布新期会自动更新。要分享固定期数，使用表中的独立期数链接。
-- 本地 iframe 模拟页支持调整宽高。部署后，在实际发布的 Google Sites 页面上确认桌面和手机的阅读布局与顶部目录。
+- 本地 iframe 模拟页支持调整宽高。嵌入版目录旁的「全屏阅读」将在新标签页打开当前期的独立阅读页。部署后，在 Google Sites 上确认桌面和手机布局、目录和全屏链接。
 
 [Google Sites 嵌入帮助](https://support.google.com/sites/answer/90569?hl=en)
 

@@ -124,7 +124,7 @@ try {
   assert.ok(await desktop.locator(".spread img").first().evaluate(img => img.naturalWidth >= 480));
   assert.equal(await desktop.getByRole("link", { name: /Open full-size image/ }).getAttribute("target"), "_blank");
   await desktop.goto(route("001", false));
-  assert.equal(await desktop.locator(".reader-head h2").innerText().then(text => text.startsWith("001")), true);
+  assert.equal(await desktop.locator("#issue-title").innerText().then(text => text.startsWith("001")), true);
   await desktop.goto(route("999", false));
   await desktop.getByRole("link", { name: /Open latest/ }).click();
   await desktop.waitForFunction(() => document.querySelector(".spread").getAnimations().every(animation => animation.playState === "finished"));
@@ -160,6 +160,14 @@ try {
     await actualFrame.waitForFunction(w => innerWidth === w, width);
     assert.equal(await actualFrame.evaluate(() => innerHeight), height);
     await issue(actualFrame, latest);
+    assert.ok(await frame.locator(".directory-actions").evaluate(row => {
+      const contents = row.querySelector("summary").getBoundingClientRect();
+      const fullScreen = row.querySelector("[data-full-screen]").getBoundingClientRect();
+      const comic = row.closest(".reader").querySelector(".spread").getBoundingClientRect();
+      const select = row.closest(".directory").querySelector("select").getBoundingClientRect();
+      return Math.abs(contents.top - fullScreen.top) < 1 && contents.right < fullScreen.left &&
+        Math.abs(select.width - comic.width) < 1 && fullScreen.bottom <= comic.top;
+    }));
   }
   await frame.locator(".spread img").evaluate(img => img.decode());
   await shot(desktop, "embed");
@@ -173,13 +181,21 @@ try {
   assert.equal(await frame.locator("#directory").isVisible(), true);
   await frame.locator("#directory").selectOption({ index: data.books[0].episodes.length - 1 });
   await issue(actualFrame, "001");
+  const [fullPage] = await Promise.all([
+    desktop.waitForEvent("popup"),
+    frame.getByRole("link", { name: /Full screen/ }).click()
+  ]);
+  await issue(fullPage, "001");
+  assert.equal(new URL(fullPage.url()).searchParams.has("embed"), false);
+  assert.equal(await fullPage.locator("[data-full-screen]").count(), 0);
+  await fullPage.close();
   await frame.locator(".directory summary").click();
   assert.equal(await frame.locator(".directory-list li").count(), data.books[0].episodes.length);
   assert.equal(await frame.locator(".directory-list a[aria-current=page]").count(), 1);
   await frame.locator(".directory-list a").first().click();
   await issue(actualFrame, latest);
   await desktop.goto(route("001", true));
-  assert.equal(await desktop.locator(".reader-head h2").innerText().then(text => text.startsWith("001")), true);
+  assert.equal(await desktop.locator("#issue-title").innerText().then(text => text.startsWith("001")), true);
   await desktop.emulateMedia({ reducedMotion: "reduce" });
   await desktop.locator(".end-controls [data-step=next]").click();
   assert.equal(await desktop.locator(".turn").evaluate(node => getComputedStyle(node).animationName), "none");
